@@ -1,0 +1,11 @@
+/* flappy-bonus.css — canvas-specific overrides only */
+/* Main layout is handled by App.css .flappy-* classes */
+
+.flappy-canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+@media (max-width: 500px) {
+  .flappy-actions { flex-direction: column; }
+}

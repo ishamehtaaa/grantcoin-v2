@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GrantCoin Arcade Terminal</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <section class="stage-panel">
+      <div class="topbar">
+        <div>
+          <p class="eyebrow">GrantCoin Arcade Terminal</p>
+          <h1>Trade reflexes for rewards in high-volatility arcade runs.</h1>
+        </div>
+        <div class="wallet" aria-live="polite">
+          <span>Vault</span>
+          <strong id="ticket-count">0</strong>
+        </div>
+      </div>
+
+      <div class="game-picker" role="tablist" aria-label="Game picker">
+        <button class="picker-btn active" data-game="crossy" role="tab" aria-selected="true">Lane Arbitrage</button>
+        <button class="picker-btn" data-game="breakout" role="tab" aria-selected="false">Brick Breakout</button>
+        <button class="picker-btn" data-game="flappy" role="tab" aria-selected="false">Pipe Volatility</button>
+      </div>
+
+      <div class="game-stage">
+        <canvas id="game-canvas" width="960" height="640" aria-label="Arcade game canvas"></canvas>
+        <div class="hud-strip">
+          <div><span>Score</span><strong id="score-value">0</strong></div>
+          <div><span>Run Payout</span><strong id="reward-value">0</strong></div>
+          <div><span>Best</span><strong id="best-value">0</strong></div>
+          <div><span>Status</span><strong id="status-value">Ready</strong></div>
+        </div>
+        <div class="touch-controls" aria-label="Touch controls">
+          <button class="touch-btn" data-action="up">Up / Flap</button>
+          <button class="touch-btn" data-action="left">Left</button>
+          <button class="touch-btn action-btn" data-action="start">Start</button>
+          <button class="touch-btn" data-action="right">Right</button>
+          <button class="touch-btn" data-action="down">Down</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side-panel">
+      <section class="panel-block">
+        <h2>How To Play</h2>
+        <p id="game-description">Hop lane by lane, collect tokens, and reach the payout row without liquidation.</p>
+        <ul id="control-list">
+          <li>Move with arrow keys or WASD</li>
+          <li>Tap space to start the run</li>
+          <li>Each finish cashes out your run bonus</li>
+        </ul>
+      </section>
+
+      <section class="panel-block">
+        <h2>Difficulty</h2>
+        <div class="difficulty-row">
+          <label for="difficulty-select">Risk Profile</label>
+          <select id="difficulty-select" class="difficulty-select">
+            <option value="easy">Easy</option>
+            <option value="normal" selected>Normal</option>
+            <option value="hard">Hard</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="panel-block">
+        <h2>Unlocks</h2>
+        <div id="unlock-grid" class="unlock-grid"></div>
+      </section>
+
+      <section class="panel-block">
+        <h2>Session Goals</h2>
+        <div class="goal-list">
+          <div><span>Crossy clears</span><strong id="goal-crossy">0 / 5</strong></div>
+          <div><span>Golden bricks</span><strong id="goal-breakout">0 / 30</strong></div>
+          <div><span>Pipes passed</span><strong id="goal-flappy">0 / 80</strong></div>
+          <div><span>Vault earned</span><strong id="goal-wallet">0 / 250</strong></div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>
