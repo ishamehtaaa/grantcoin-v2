@@ -1,11 +1,12 @@
 from pydantic import BaseModel
-from typing import Optional, List, Dict, Union
+from typing import Optional, List, Dict
 from datetime import datetime
 
 class UserCreate(BaseModel):
     username: str
     email: str
     password: str
+    referral_code: Optional[str] = None
 
 class UserOut(BaseModel):
     id: int
@@ -58,6 +59,7 @@ class TradeResult(BaseModel):
     tx_type: str
     amount: float
     price: float
+    luck: Optional[dict] = None
 
 class WithdrawalRequest(BaseModel):
     amount_usd: float
@@ -78,16 +80,44 @@ class FreezeUser(BaseModel):
     reason: str = ""
 
 
+class GlobalDisaster(BaseModel):
+    severity: Optional[float] = 1.0
+
+
+class LeaderboardEntry(BaseModel):
+    username: str
+    portfolio_value: float
+    gtc_balance: float
+    rank: int
+
+class LeaderboardOut(BaseModel):
+    entries: List[LeaderboardEntry]
+    your_rank: int
+    your_portfolio: float
+
+
+class SimulationControl(BaseModel):
+    mode: Optional[str] = None       # organic | pump | dump | crash | pause
+    target: Optional[float] = None   # target price for pump/dump
+    speed: Optional[float] = None    # how fast to approach target (0.001–0.05)
+    tick_interval: Optional[float] = None  # seconds between ticks
+    volatility: Optional[float] = None     # per-tick volatility
+    drift: Optional[float] = None          # per-tick drift bias
+
+
+class ReferralStats(BaseModel):
+    referral_link: str
+    referred_users: int
+    earned_usd: float
+    pending_referrals: int
+
+
 class BonusGame(BaseModel):
     game_type: str
     card_count: int
     logic: str = "flappy_bird"
     rows: Optional[int] = None
     cols: Optional[int] = None
-    ordered: Optional[bool] = False
-    allow_repeats: Optional[bool] = False
-    target_columns: Optional[List[int]] = None
-    bot_choice: Optional[int] = None
     status: str = "open"
     selected_card: Optional[int] = None
     selected_cards: Optional[List[int]] = None
@@ -138,7 +168,7 @@ class BonusStartIn(BaseModel):
 
 class BonusPlayIn(BaseModel):
     session_id: int
-    choice: Union[int, List[int]]
+    choice: int
     game_type: str = "flappy"
 
 

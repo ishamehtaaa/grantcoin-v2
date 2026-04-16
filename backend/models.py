@@ -16,6 +16,8 @@ class User(Base):
     wallet = relationship("Wallet", back_populates="user", uselist=False)
     transactions = relationship("Transaction", back_populates="user")
     withdrawals = relationship("Withdrawal", back_populates="user")
+    referrals_sent = relationship("Referral", back_populates="referrer", foreign_keys="Referral.referrer_user_id")
+    referral_received = relationship("Referral", back_populates="referred_user", foreign_keys="Referral.referred_user_id", uselist=False)
 
 class Wallet(Base):
     __tablename__ = "wallets"
@@ -56,6 +58,23 @@ class Withdrawal(Base):
     fee_required = Column(Float, default=0.0)
     created_at = Column(DateTime, default=datetime.utcnow)
     user = relationship("User", back_populates="withdrawals")
+
+
+class Referral(Base):
+    __tablename__ = "referrals"
+    __table_args__ = (
+        UniqueConstraint("referred_user_id", name="uq_referral_referred_user"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    referrer_user_id = Column(Integer, ForeignKey("users.id"), index=True, nullable=False)
+    referred_user_id = Column(Integer, ForeignKey("users.id"), index=True, nullable=False)
+    bonus_amount = Column(Float, default=250.0)
+    bonus_awarded_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    referrer = relationship("User", back_populates="referrals_sent", foreign_keys=[referrer_user_id])
+    referred_user = relationship("User", back_populates="referral_received", foreign_keys=[referred_user_id])
 
 
 class DailyBonusSession(Base):

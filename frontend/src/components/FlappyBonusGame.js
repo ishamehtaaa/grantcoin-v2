@@ -52,11 +52,13 @@ export default function FlappyBonusGame({
   baseReward = 250,
   vipTier,
   onVIP,
+  canReplayRewards = false,
 }) {
   const [runState, setRunState] = useState(claimed ? "submitted" : "idle");
   const [score, setScore] = useState(Number(initialScore) || 0);
   const [bestScore, setBestScore] = useState(Number(initialScore) || 0);
   const [runSeed, setRunSeed] = useState(0);
+  const [runMode, setRunMode] = useState(claimed ? "practice" : "claim");
   const [milestone, setMilestone] = useState(null); // { text, color } flash during gameplay
   const canvasRef = useRef(null);
   const loopRef = useRef(null);
@@ -70,8 +72,16 @@ export default function FlappyBonusGame({
   useEffect(() => {
     const nextScore = Number(initialScore) || 0;
     setBestScore(prev => Math.max(prev, nextScore));
-    if (claimed) { stopRunLoop(); setRunState("submitted"); setScore(nextScore); return; }
-    setRunState("idle"); setScore(nextScore);
+    if (claimed) {
+      stopRunLoop();
+      setRunState("submitted");
+      setRunMode("practice");
+      setScore(nextScore);
+      return;
+    }
+    setRunMode("claim");
+    setRunState("idle");
+    setScore(nextScore);
   }, [claimed, initialScore]);
 
   function showMilestone(text, color) {
@@ -80,11 +90,13 @@ export default function FlappyBonusGame({
     milestoneTimer.current = setTimeout(() => setMilestone(null), 1800);
   }
 
-  function startRun() {
-    if (!canPlay || processing) return;
+  function startRun(mode = "claim") {
+    const wantsClaimRun = mode === "claim";
+    if ((wantsClaimRun && !canPlay) || processing) return;
     stopRunLoop();
     setScore(0);
     setMilestone(null);
+    setRunMode(mode);
     setRunState("running");
     setRunSeed(v => v + 1);
   }
@@ -261,6 +273,7 @@ export default function FlappyBonusGame({
   const currentTier = getTierForScore(score);
   const estimatedGTC = score > 0 ? (baseReward * (0.2 + Math.floor(SCORE_TIERS.filter(t => score >= t.threshold).length) * 0.06 + Math.min(score, 180) * 0.012)).toFixed(1) : "0";
   const vipEstimate = (parseFloat(estimatedGTC) * 10).toFixed(1);
+  const isPracticeRun = runMode === "practice";
 
   return (
     <div className="flappy-wrap">
@@ -288,7 +301,10 @@ export default function FlappyBonusGame({
         {runState === "idle" && (
           <div className="flappy-overlay">
             <div className="flappy-overlay-title">SKY SWERVE</div>
-            <div className="flappy-overlay-sub">Click or press SPACE to flap · Crash = your score · Claim for GTC</div>
+            <div className="flappy-overlay-sub">
+              Click or press SPACE to flap · Crash = your score
+              {canPlay ? " · Claim one run for GTC" : " · Practice endlessly"}
+            </div>
             <div style={{ marginTop: "0.5rem", fontFamily: "var(--mono)", fontSize: "0.7rem", color: "var(--gold)" }}>
               Score 120 = 8× LEGENDARY payout
             </div>
@@ -301,7 +317,7 @@ export default function FlappyBonusGame({
             <div className="crashed-score" style={{ color: nearMiss.color }}>{score}</div>
             <div className="crashed-headline" style={{ color: nearMiss.color }}>{nearMiss.headline}</div>
             <div className="crashed-body">{nearMiss.body}</div>
-            {currentTier && (
+            {currentTier && !isPracticeRun && (
               <div className="crashed-reward-preview">
                 You earned: <strong style={{ color: nearMiss.color }}>~{estimatedGTC} GTC</strong>
                 {!vipTier && (
@@ -319,28 +335,42 @@ export default function FlappyBonusGame({
           <div className="flappy-overlay" style={{ background: "rgba(0,20,10,0.85)" }}>
             <div style={{ fontSize: "2rem", marginBottom: "0.5rem" }}>✅</div>
             <div className="flappy-overlay-title" style={{ color: "var(--green)" }}>REWARD CLAIMED</div>
-            <div className="flappy-overlay-sub">Score {score} · Check your wallet for GTC</div>
+            <div className="flappy-overlay-sub">
+              Score {score} · Check your wallet for GTC · {canReplayRewards ? "Start another reward run below" : "Practice mode stays open"}
+            </div>
           </div>
         )}
       </div>
 
       {/* Action buttons */}
       <div className="flappy-actions">
-        {(runState === "idle" || runState === "crashed" || runState === "submitted") && (
+        {(runState === "idle" || runState === "crashed" || runState === "submitted") && canPlay && (
           <button className={`btn-buy btn-buy-${accent}`} onClick={startRun}
             disabled={!canPlay || processing || runState === "running"}>
-            {runState === "running" ? "RUNNING..." : runState === "submitted" ? "PLAY AGAIN" : "▶ START RUN"}
+            {runState === "running" ? "RUNNING..." : runState === "submitted" ? "CLAIMED RUN" : "▶ START CLAIM RUN"}
+          </button>
+        )}
+        {(runState === "idle" || runState === "crashed" || runState === "submitted") && (
+          <button className={`btn-buy btn-buy-${accent}`} onClick={() => startRun("practice")}
+            disabled={processing || runState === "running"}>
+            {runState === "submitted" ? "PRACTICE AGAIN" : "∞ ENDLESS MODE"}
           </button>
         )}
         {runState === "crashed" && (
-          <button className={`btn-buy btn-buy-${accent}`} onClick={claimRun} disabled={processing}>
+          <button className={`btn-buy btn-buy-${accent}`} onClick={claimRun} disabled={processing || isPracticeRun}>
             {processing ? "CLAIMING..." : `CLAIM ${currentTier ? currentTier.multiplierDesc : "SCORE"} →`}
           </button>
         )}
       </div>
 
+      {runState === "crashed" && isPracticeRun && (
+        <div className="flappy-vip-nudge">
+          Practice runs are endless and do not change today's reward. Start a claim run when you want to lock one score for GTC.
+        </div>
+      )}
+
       {/* Near-miss VIP upsell after crash */}
-      {runState === "crashed" && !vipTier && (
+      {runState === "crashed" && !vipTier && !isPracticeRun && (
         <div className="flappy-vip-nudge">
           <strong style={{ color: "var(--gold)" }}>VIP members get unlimited replays.</strong> You only get one shot per day — VIPs retry until they hit LEGENDARY.
           <button className="offer-cta" style={{ marginTop: "0.45rem", display: "block" }} onClick={onVIP}>

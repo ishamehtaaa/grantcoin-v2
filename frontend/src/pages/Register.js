@@ -1,13 +1,15 @@
-import React, { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import React, { useMemo, useState } from "react";
+import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 export default function Register() {
   const { register } = useAuth();
   const nav = useNavigate();
+  const [searchParams] = useSearchParams();
   const [form, setForm] = useState({ username: "", email: "", password: "", confirm: "" });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const referralCode = useMemo(() => (searchParams.get("ref") || "").trim(), [searchParams]);
 
   function set(k) { return e => setForm(f => ({ ...f, [k]: e.target.value })); }
 
@@ -17,7 +19,7 @@ export default function Register() {
     if (form.password !== form.confirm) { setError("Passwords do not match"); return; }
     setLoading(true);
     try {
-      await register(form.username, form.email, form.password);
+      await register(form.username, form.email, form.password, referralCode);
       nav("/login");
     } catch (err) {
       setError(err.message);
@@ -38,6 +40,11 @@ export default function Register() {
         <p className="subtitle">Get $10,000 in paper USD to start trading</p>
 
         {error && <div className="error-msg">⚠ {error}</div>}
+        {referralCode && (
+          <div className="error-msg" style={{ background: "rgba(31,139,95,0.1)", borderColor: "rgba(31,139,95,0.25)", color: "var(--green)" }}>
+            Referral applied: <strong>{referralCode}</strong>. Your signup will be linked automatically.
+          </div>
+        )}
 
         <form onSubmit={handleSubmit}>
           <div className="form-group">

@@ -21,27 +21,13 @@ Then open:
 ### 1. Register accounts
 Go to http://localhost:3000/register — each user gets **$10,000 paper USD** to start.
 
-### 2. Make yourself an admin
-The **first registered user** needs to be promoted to admin via the API directly (one-time only):
+### 2. Use the seeded admin account
+Default admin credentials:
 
-```bash
-# Option A — use the FastAPI swagger UI:
-# Go to http://localhost:8000/docs
-# POST /auth/register to create your account
-# POST /auth/login to get your token
-# Authorize with the token, then run:
-# POST /admin/make-admin with {"username": "your_username"}
-# ^ This will 403 since no admin exists yet.
-```
+- **Username:** `admin`
+- **Password:** `secret1234`
 
-To bootstrap the very first admin, use this one-liner:
-
-```bash
-docker compose exec db psql -U grantcoin -d grantcoin \
-  -c "UPDATE users SET is_admin = true WHERE username = 'YOUR_USERNAME';"
-```
-
-Replace `YOUR_USERNAME` with your registered username. After that, all admin promotion can be done from the Admin Panel UI.
+Login at http://localhost:3000/login and open **/admin** for admin controls.
 
 ---
 
